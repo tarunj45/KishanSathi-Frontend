@@ -1,8 +1,5 @@
-import { ModuleScreen } from "@/components/layout/module-screen";
-import { getModuleSummary } from "@/lib/api";
+import { MarketView } from "@/components/market/market-view";
 
-export default async function MarketPricesPage() {
-  const summary = await getModuleSummary("market-prices");
-
-  return <ModuleScreen summary={summary} variant="market" />;
+export default function MarketPricesPage() {
+  return <MarketView />;
 }

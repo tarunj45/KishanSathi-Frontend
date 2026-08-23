@@ -253,6 +253,31 @@ export const dashboardSummary: DashboardSummary = {
     { day: "Sat", rainfall: 2, soilMoisture: 54, marketIndex: 75 },
     { day: "Sun", rainfall: 4, soilMoisture: 52, marketIndex: 77 },
   ],
+  currentWeather: {
+    temperature: 30,
+    humidity: 68,
+    windSpeed: 11,
+    condition: "Partly cloudy",
+    soilMoisture: 62,
+    rainNext48h: 6,
+  },
+  forecast: [
+    { day: "Mon", date: "", tempMax: 31, tempMin: 23, rain: 4, rainChance: 40, condition: "Light rain" },
+    { day: "Tue", date: "", tempMax: 33, tempMin: 24, rain: 2, rainChance: 20, condition: "Partly cloudy" },
+    { day: "Wed", date: "", tempMax: 34, tempMin: 25, rain: 0, rainChance: 10, condition: "Clear sky" },
+    { day: "Thu", date: "", tempMax: 32, tempMin: 24, rain: 8, rainChance: 60, condition: "Rain" },
+    { day: "Fri", date: "", tempMax: 30, tempMin: 23, rain: 12, rainChance: 75, condition: "Rain showers" },
+  ],
+  marketPrices: [
+    { crop: "Wheat", price: 2340, unit: "quintal", changePct: 0.8, trend: "up" },
+    { crop: "Mustard", price: 5680, unit: "quintal", changePct: -0.4, trend: "down" },
+    { crop: "Gram", price: 5440, unit: "quintal", changePct: 0.2, trend: "flat" },
+  ],
+  tasks: [
+    { title: "Irrigate soon", detail: "Soil moisture is dropping for wheat.", tone: "blue", due: "Today" },
+    { title: "Good window for spraying", detail: "Low rain probability over the next 2 days.", tone: "green", due: "This week" },
+    { title: "Scout for pests & disease", detail: "Check lower leaves for spots and insects.", tone: "rose", due: "This week" },
+  ],
 };
 
 export const moduleSummaries: Record<string, ModuleSummary> = {

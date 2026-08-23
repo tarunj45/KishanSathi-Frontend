@@ -21,6 +21,11 @@ import {
 
 import { useEffect, useState } from "react";
 
+import { ForecastStrip } from "@/components/dashboard/forecast-strip";
+import { MarketSnapshot } from "@/components/dashboard/market-snapshot";
+import { TasksCard } from "@/components/dashboard/tasks-card";
+import { toneStyles } from "@/components/dashboard/tone";
+import { WeatherCard } from "@/components/dashboard/weather-card";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import type { DashboardSummary } from "@/lib/types";
@@ -37,13 +42,12 @@ interface DashboardOverviewProps {
 const dashboardStrings = {
   en: {
     overview: "Farm overview",
-    clearSkies: "🌤️ Clear skies today · good for field work",
     weather: "Weather",
     irrigation: "Irrigation",
     market: "Market",
     calendar: "Calendar",
     weeklyTrend: "Weekly trend",
-    trendTitle: "Rainfall, moisture, and price index",
+    trendTitle: "Rainfall and soil moisture",
     rainfall: "Rainfall",
     moisture: "Moisture",
     topAlerts: "Top alerts",
@@ -53,13 +57,12 @@ const dashboardStrings = {
   },
   hi: {
     overview: "खेत का अवलोकन",
-    clearSkies: "🌤️ आज आसमान साफ है · खेत के काम के लिए अच्छा",
     weather: "मौसम",
     irrigation: "सिंचाई",
     market: "बाज़ार",
     calendar: "कैलेंडर",
     weeklyTrend: "साप्ताहिक रुझान",
-    trendTitle: "वर्षा, नमी और मूल्य सूचकांक",
+    trendTitle: "वर्षा और मिट्टी की नमी",
     rainfall: "वर्षा",
     moisture: "नमी",
     topAlerts: "मुख्य चेतावनियाँ",
@@ -67,13 +70,6 @@ const dashboardStrings = {
     newSuffix: "नई",
     viewAll: "सभी सूचनाएँ देखें",
   },
-} as const;
-
-const toneStyles = {
-  green: "bg-emerald-50 text-emerald-700",
-  blue: "bg-sky-50 text-sky-700",
-  amber: "bg-amber-50 text-amber-700",
-  rose: "bg-rose-50 text-rose-700",
 } as const;
 
 const statIcons = [Sprout, Droplets, IndianRupee, TriangleAlert];
@@ -101,8 +97,14 @@ export function DashboardOverview({ summary }: DashboardOverviewProps) {
 
   const profileLocation = formatFarmLocation(profile);
   const location = profileLocation || summary.location;
-  // Prefer the farm name the user saved; otherwise show a clean location line.
   const farmName = profile?.farm_name?.trim() || (profileLocation ? "" : summary.farmName);
+
+  const conditionBanner =
+    summary.currentWeather.temperature !== null
+      ? `${summary.currentWeather.condition} · ${Math.round(
+          summary.currentWeather.temperature,
+        )}°C`
+      : summary.currentWeather.condition;
 
   return (
     <section className="mx-auto flex max-w-6xl flex-col gap-6">
@@ -120,7 +122,7 @@ export function DashboardOverview({ summary }: DashboardOverviewProps) {
             </p>
           </div>
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900">
-            {t.clearSkies}
+            🌤️ {conditionBanner}
           </div>
         </div>
 
@@ -183,6 +185,15 @@ export function DashboardOverview({ summary }: DashboardOverviewProps) {
           );
         })}
       </div>
+
+      {/* Weather + market row */}
+      <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+        <WeatherCard weather={summary.currentWeather} lang={lang} />
+        <MarketSnapshot prices={summary.marketPrices} lang={lang} />
+      </div>
+
+      {/* Forecast strip */}
+      <ForecastStrip forecast={summary.forecast} lang={lang} />
 
       {/* Chart + alerts */}
       <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
@@ -285,6 +296,9 @@ export function DashboardOverview({ summary }: DashboardOverviewProps) {
           </Link>
         </Card>
       </div>
+
+      {/* Suggested tasks */}
+      <TasksCard tasks={summary.tasks} lang={lang} />
     </section>
   );
 }

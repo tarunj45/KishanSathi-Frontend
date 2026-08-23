@@ -71,6 +71,40 @@ export interface StatCard {
   tone: "green" | "amber" | "blue" | "rose";
 }
 
+export interface CurrentWeather {
+  temperature: number | null;
+  humidity: number | null;
+  windSpeed: number | null;
+  condition: string;
+  soilMoisture: number | null;
+  rainNext48h: number;
+}
+
+export interface ForecastDay {
+  day: string;
+  date: string;
+  tempMax: number | null;
+  tempMin: number | null;
+  rain: number;
+  rainChance: number;
+  condition: string;
+}
+
+export interface MarketPrice {
+  crop: string;
+  price: number;
+  unit: string;
+  changePct: number;
+  trend: "up" | "down" | "flat";
+}
+
+export interface Task {
+  title: string;
+  detail: string;
+  tone: "green" | "amber" | "blue" | "rose";
+  due: string;
+}
+
 export interface DashboardSummary {
   greeting: string;
   farmName: string;
@@ -83,6 +117,10 @@ export interface DashboardSummary {
     soilMoisture: number;
     marketIndex: number;
   }>;
+  currentWeather: CurrentWeather;
+  forecast: ForecastDay[];
+  marketPrices: MarketPrice[];
+  tasks: Task[];
 }
 
 export interface ModuleSummary {

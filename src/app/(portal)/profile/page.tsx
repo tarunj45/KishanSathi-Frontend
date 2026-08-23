@@ -1,8 +1,5 @@
-import { ModuleScreen } from "@/components/layout/module-screen";
-import { getModuleSummary } from "@/lib/api";
+import { ProfileView } from "@/components/profile/profile-view";
 
-export default async function ProfilePage() {
-  const summary = await getModuleSummary("profile");
-
-  return <ModuleScreen summary={summary} variant="profile" ctaHref="/settings" ctaLabel="Open settings" />;
+export default function ProfilePage() {
+  return <ProfileView />;
 }

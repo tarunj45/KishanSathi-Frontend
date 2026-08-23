@@ -9,7 +9,6 @@ import {
   type LucideIcon,
   Mic,
   ReceiptText,
-  Settings,
   ShieldAlert,
   Sprout,
   UserRoundCog,

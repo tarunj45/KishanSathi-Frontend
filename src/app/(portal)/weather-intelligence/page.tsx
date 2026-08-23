@@ -1,8 +1,5 @@
-import { ModuleScreen } from "@/components/layout/module-screen";
-import { getModuleSummary } from "@/lib/api";
+import { WeatherView } from "@/components/weather/weather-view";
 
-export default async function WeatherIntelligencePage() {
-  const summary = await getModuleSummary("weather-intelligence");
-
-  return <ModuleScreen summary={summary} variant="weather" />;
+export default function WeatherIntelligencePage() {
+  return <WeatherView />;
 }
