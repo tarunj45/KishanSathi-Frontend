@@ -10,7 +10,6 @@ import {
   XAxis,
 } from "recharts";
 import {
-  ArrowRight,
   CalendarDays,
   CloudSun,
   Droplets,
@@ -23,6 +22,7 @@ import { useEffect, useState } from "react";
 
 import { ForecastStrip } from "@/components/dashboard/forecast-strip";
 import { MarketSnapshot } from "@/components/dashboard/market-snapshot";
+import { NotificationCorner } from "@/components/dashboard/notification-corner";
 import { TasksCard } from "@/components/dashboard/tasks-card";
 import { toneStyles } from "@/components/dashboard/tone";
 import { WeatherCard } from "@/components/dashboard/weather-card";
@@ -262,39 +262,8 @@ export function DashboardOverview({ summary }: DashboardOverviewProps) {
           </div>
         </Card>
 
-        <Card className="p-5 sm:p-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-semibold text-emerald-700">{t.topAlerts}</p>
-              <h2 className="mt-1 text-lg font-bold text-slate-900 sm:text-xl">
-                {t.needsAttention}
-              </h2>
-            </div>
-            <Badge className="border-rose-200 bg-rose-50 text-rose-700">
-              {summary.alerts.length} {t.newSuffix}
-            </Badge>
-          </div>
-
-          <div className="mt-5 space-y-3">
-            {summary.alerts.map((alert) => (
-              <div
-                key={alert}
-                className="flex gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4"
-              >
-                <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
-                <p className="text-sm leading-6 text-slate-700">{alert}</p>
-              </div>
-            ))}
-          </div>
-
-          <Link
-            href="/notifications"
-            className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-emerald-700 hover:underline"
-          >
-            {t.viewAll}
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </Card>
+        {/* Notification corner: the 3 most recent alerts, live from the store */}
+        <NotificationCorner />
       </div>
 
       {/* Suggested tasks */}

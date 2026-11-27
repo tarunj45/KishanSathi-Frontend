@@ -204,10 +204,33 @@ function persistCache() {
   }
 }
 
+// A response is "usable" only when it carries real current conditions. This
+// prevents an empty/failed backend response (all-null fields) from poisoning
+// the cache and being shown as though it were valid data.
+function isUsableWeather(data: WeatherData | null): data is WeatherData {
+  if (!data) return false;
+  const c = data.current;
+  return (
+    c.temperature !== null ||
+    c.humidity !== null ||
+    c.windSpeed !== null ||
+    c.soilMoisture !== null ||
+    (data.forecast?.length ?? 0) > 0
+  );
+}
+
+// True when we hold any usable cached data at all, regardless of age. Used to
+// decide whether we can show something instantly on open.
+function hasCachedWeather() {
+  loadCacheFromStorage();
+  return isUsableWeather(weatherCache.data);
+}
+
+// True when the usable cached data is still within the 5-minute window.
 function isCacheFresh() {
   loadCacheFromStorage();
   return (
-    weatherCache.data !== null &&
+    isUsableWeather(weatherCache.data) &&
     Date.now() - weatherCache.fetchedAt < WEATHER_CACHE_TTL
   );
 }
@@ -216,6 +239,9 @@ function isCacheFresh() {
  * Returns cached weather when it is still fresh (< 5 min old), otherwise
  * fetches new data. Concurrent callers share the same in-flight request.
  * Pass `force` to bypass the freshness check.
+ *
+ * Only usable (non-empty) responses update the cache — a failed/empty fetch
+ * leaves the previous good data intact.
  */
 function loadWeather(token: string, force = false): Promise<WeatherData> {
   if (!force && isCacheFresh()) {
@@ -226,9 +252,11 @@ function loadWeather(token: string, force = false): Promise<WeatherData> {
   }
   const request = apiGetWeather(token)
     .then((res) => {
-      weatherCache.data = res;
-      weatherCache.fetchedAt = Date.now();
-      persistCache();
+      if (isUsableWeather(res)) {
+        weatherCache.data = res;
+        weatherCache.fetchedAt = Date.now();
+        persistCache();
+      }
       return res;
     })
     .finally(() => {
@@ -258,17 +286,40 @@ export function WeatherView() {
       return;
     }
 
-    // Reuse cached weather instantly if it is still fresh (< 5 minutes old).
-    // The API is only called when the cache is stale or a forced refresh is
-    // requested (reloadKey > 0).
     const force = reloadKey > 0;
-    if (!force && isCacheFresh()) {
+
+    // On open (not a forced refresh): show the last cached data instantly if
+    // we have any usable data at all, even if it is older than 5 minutes.
+    // This gives an immediate, non-blocking view of "the last refreshed data".
+    if (!force && hasCachedWeather()) {
       setData(weatherCache.data);
       setUpdatedAt(new Date(weatherCache.fetchedAt));
       setLoading(false);
-      return;
+
+      // If that cached data is still within the 5-minute window, we are done —
+      // no network call. Otherwise refresh silently in the background and swap
+      // in the new data when it arrives (no loading spinner, no flicker).
+      if (isCacheFresh()) {
+        return;
+      }
+
+      let active = true;
+      loadWeather(token, true)
+        .then((res) => {
+          if (active && isUsableWeather(res)) {
+            setData(res);
+            setUpdatedAt(new Date(weatherCache.fetchedAt));
+          }
+        })
+        .catch(() => {
+          // Keep showing the last good data if the refresh fails.
+        });
+      return () => {
+        active = false;
+      };
     }
 
+    // No cached data yet (or a forced refresh): fetch with a visible loader.
     let active = true;
     setLoading(true);
     setError(null);
@@ -290,14 +341,29 @@ export function WeatherView() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reloadKey]);
 
+  // Auto-refresh every 5 minutes while the page stays open. The data on screen
+  // stays put until fresh data arrives, so the user always sees the last
+  // refreshed values in between updates.
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const token = getToken();
+      if (!token) return;
+      loadWeather(token, true)
+        .then((res) => {
+          if (isUsableWeather(res)) {
+            setData(res);
+            setUpdatedAt(new Date(weatherCache.fetchedAt));
+          }
+        })
+        .catch(() => {
+          // Ignore — keep the last good data until the next tick succeeds.
+        });
+    }, WEATHER_CACHE_TTL);
+    return () => clearInterval(interval);
+  }, []);
+
   const handleRefresh = () => {
-    // If cached data is still fresh, just surface it immediately without an
-    // API call. Otherwise trigger a real refresh via reloadKey.
-    if (isCacheFresh()) {
-      setData(weatherCache.data);
-      setUpdatedAt(new Date(weatherCache.fetchedAt));
-      return;
-    }
+    // Manual refresh always fetches fresh data (bypasses the 5-minute window).
     setReloadKey((k) => k + 1);
   };
 

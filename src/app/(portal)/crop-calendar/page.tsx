@@ -1,8 +1,5 @@
-import { ModuleScreen } from "@/components/layout/module-screen";
-import { getModuleSummary } from "@/lib/api";
+import { CropCalendar } from "@/components/calendar/crop-calendar";
 
-export default async function CropCalendarPage() {
-  const summary = await getModuleSummary("crop-calendar");
-
-  return <ModuleScreen summary={summary} variant="calendar" />;
+export default function CropCalendarPage() {
+  return <CropCalendar />;
 }

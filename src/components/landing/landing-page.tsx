@@ -314,7 +314,7 @@ export function LandingPage() {
                     {!isAuthenticated ? (
                       <span
                         className="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500"
-                        title="Login required"
+                        title={lang === "hi" ? "लॉगिन ज़रूरी है" : "Login required"}
                       >
                         <Lock className="h-3 w-3" />
                       </span>

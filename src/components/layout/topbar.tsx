@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { UserMenu } from "@/components/layout/user-menu";
 import { useFarmProfile } from "@/lib/use-farm-profile";
 import { useLanguage } from "@/lib/use-language";
+import { useNotifications } from "@/lib/use-notifications";
 import { cn } from "@/lib/utils";
 
 interface TopbarProps {
@@ -16,6 +17,7 @@ interface TopbarProps {
 export function Topbar({ onMenuClick }: TopbarProps) {
   const { lang, setLang } = useLanguage();
   const { profile } = useFarmProfile();
+  const { unreadCount } = useNotifications();
 
   const locationLabel =
     profile?.district?.trim() || profile?.village?.trim() || "";
@@ -92,10 +94,22 @@ export function Topbar({ onMenuClick }: TopbarProps) {
           <Link
             href="/notifications"
             className="relative inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50"
-            aria-label="Open notifications"
+            aria-label={
+              unreadCount > 0
+                ? lang === "en"
+                  ? `Open notifications, ${unreadCount} unread`
+                  : `सूचनाएँ खोलें, ${unreadCount} अपठित`
+                : lang === "en"
+                  ? "Open notifications"
+                  : "सूचनाएँ खोलें"
+            }
           >
             <Bell className="h-5 w-5" />
-            <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white" />
+            {unreadCount > 0 ? (
+              <span className="absolute -right-1 -top-1 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold leading-5 text-white ring-2 ring-white">
+                {unreadCount > 9 ? "9+" : unreadCount}
+              </span>
+            ) : null}
           </Link>
 
           {/* Greeting + dropdown (Update profile / Log out) */}

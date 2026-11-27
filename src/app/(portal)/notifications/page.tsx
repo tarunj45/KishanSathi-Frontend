@@ -1,8 +1,5 @@
-import { ModuleScreen } from "@/components/layout/module-screen";
-import { getModuleSummary } from "@/lib/api";
+import { NotificationCenter } from "@/components/notifications/notification-center";
 
-export default async function NotificationsPage() {
-  const summary = await getModuleSummary("notifications");
-
-  return <ModuleScreen summary={summary} variant="notifications" />;
+export default function NotificationsPage() {
+  return <NotificationCenter />;
 }

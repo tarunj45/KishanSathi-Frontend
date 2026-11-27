@@ -1,8 +1,5 @@
-import { ModuleScreen } from "@/components/layout/module-screen";
-import { getModuleSummary } from "@/lib/api";
+import { ProfitCalculator } from "@/components/profit/profit-calculator";
 
-export default async function ProfitCalculatorPage() {
-  const summary = await getModuleSummary("profit-calculator");
-
-  return <ModuleScreen summary={summary} variant="profit" />;
+export default function ProfitCalculatorPage() {
+  return <ProfitCalculator />;
 }

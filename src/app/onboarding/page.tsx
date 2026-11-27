@@ -54,6 +54,101 @@ const IRRIGATION_SOURCES = [
   "Drip / Sprinkler",
 ];
 
+// Values are stored in English (the backend and advisory engines use them);
+// only the visible labels are translated.
+const SOIL_LABELS_HI: Record<string, string> = {
+  Alluvial: "जलोढ़ (दोमट नदी वाली)",
+  Black: "काली",
+  Red: "लाल",
+  Laterite: "लैटेराइट",
+  Sandy: "रेतीली",
+  Clay: "चिकनी",
+  Loamy: "दोमट",
+};
+const IRRIGATION_LABELS_HI: Record<string, string> = {
+  Canal: "नहर",
+  "Borewell / Tubewell": "बोरवेल / ट्यूबवेल",
+  "Open well": "कुआँ",
+  "River / Pond": "नदी / तालाब",
+  Rainfed: "बारिश पर निर्भर",
+  "Drip / Sprinkler": "ड्रिप / स्प्रिंकलर",
+};
+
+const strings = {
+  en: {
+    fillRequired: "Please fill in all required fields.",
+    pinInvalid: "PIN code must be 6 digits.",
+    saveFailed: "Could not save profile.",
+    loading: "Loading...",
+    titleEdit: "Update your profile",
+    titleNew: "Tell us about your farm",
+    subEdit: "Change any of your farm details below and save.",
+    subNew: "We collect this once to personalize your advisories.",
+    personal: "Personal details",
+    fullName: "Full name",
+    mobile: "Mobile number",
+    email: "Email",
+    language: "Preferred language",
+    location: "Location",
+    village: "Village / Town",
+    district: "District",
+    state: "State",
+    pincode: "PIN code",
+    farm: "Farm details",
+    farmSize: "Farm size (acres)",
+    primaryCrop: "Primary crop",
+    soilType: "Soil type",
+    selectSoil: "Select soil type",
+    irrigation: "Irrigation source",
+    selectSource: "Select source",
+    saving: "Saving...",
+    saveChanges: "Save changes",
+    saveContinue: "Save and continue",
+    phName: "Ramesh Kumar",
+    phVillage: "Rampur",
+    phDistrict: "Jaipur",
+    phState: "Rajasthan",
+    phCrop: "Wheat",
+    required: "required",
+  },
+  hi: {
+    fillRequired: "कृपया सभी ज़रूरी जानकारी भरें।",
+    pinInvalid: "पिन कोड 6 अंकों का होना चाहिए।",
+    saveFailed: "प्रोफ़ाइल सेव नहीं हो सकी।",
+    loading: "लोड हो रहा है...",
+    titleEdit: "अपनी प्रोफ़ाइल बदलें",
+    titleNew: "हमें अपने खेत के बारे में बताएँ",
+    subEdit: "नीचे खेत की कोई भी जानकारी बदलें और सेव करें।",
+    subNew: "यह जानकारी एक बार ली जाती है ताकि सलाह आपके हिसाब से मिले।",
+    personal: "निजी जानकारी",
+    fullName: "पूरा नाम",
+    mobile: "मोबाइल नंबर",
+    email: "ईमेल",
+    language: "पसंदीदा भाषा",
+    location: "स्थान",
+    village: "गाँव / कस्बा",
+    district: "ज़िला",
+    state: "राज्य",
+    pincode: "पिन कोड",
+    farm: "खेत की जानकारी",
+    farmSize: "खेत का आकार (एकड़)",
+    primaryCrop: "मुख्य फसल",
+    soilType: "मिट्टी का प्रकार",
+    selectSoil: "मिट्टी का प्रकार चुनें",
+    irrigation: "सिंचाई का स्रोत",
+    selectSource: "स्रोत चुनें",
+    saving: "सेव हो रहा है...",
+    saveChanges: "बदलाव सेव करें",
+    saveContinue: "सेव करें और आगे बढ़ें",
+    phName: "रमेश कुमार",
+    phVillage: "रामपुर",
+    phDistrict: "जयपुर",
+    phState: "राजस्थान",
+    phCrop: "गेहूं",
+    required: "ज़रूरी",
+  },
+};
+
 const empty: FarmerProfile = {
   fullName: "",
   mobile: "",
@@ -74,6 +169,7 @@ function OnboardingForm() {
   const params = useSearchParams();
   const { isAuthenticated, ready, user, updateUser } = useAuth();
   const { lang } = useLanguage();
+  const t = strings[lang];
 
   const next = params.get("next") || "/dashboard";
   const isEdit = params.get("edit") === "1";
@@ -162,7 +258,7 @@ function OnboardingForm() {
     e.preventDefault();
     for (const key of required) {
       if (!form[key].trim()) {
-        setError("Please fill in all required fields.");
+        setError(t.fillRequired);
         return;
       }
     }
@@ -177,7 +273,7 @@ function OnboardingForm() {
       return;
     }
     if (form.pincode && !/^\d{6}$/.test(form.pincode.trim())) {
-      setError("PIN code must be 6 digits.");
+      setError(t.pinInvalid);
       return;
     }
     const token = getToken();
@@ -204,7 +300,7 @@ function OnboardingForm() {
       updateUser(updated);
       router.replace(next);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save profile.");
+      setError(err instanceof Error ? err.message : t.saveFailed);
       setSaving(false);
     }
   };
@@ -214,7 +310,7 @@ function OnboardingForm() {
       <main className="flex min-h-screen items-center justify-center bg-app-gradient">
         <div className="flex items-center gap-3 text-slate-500">
           <Leaf className="h-5 w-5 animate-pulse text-emerald-600" />
-          <span className="text-sm font-medium">Loading...</span>
+          <span className="text-sm font-medium">{t.loading}</span>
         </div>
       </main>
     );
@@ -223,7 +319,11 @@ function OnboardingForm() {
   const inputClass =
     "w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none placeholder:text-slate-400 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100";
   const fieldWrap = "space-y-1.5 text-sm font-medium text-slate-700";
-  const req = <span className="text-rose-500">*</span>;
+  const req = (
+    <span className="text-rose-500" aria-label={t.required}>
+      *
+    </span>
+  );
 
   return (
     <main className="min-h-screen bg-app-gradient px-4 py-8 sm:px-6">
@@ -243,18 +343,16 @@ function OnboardingForm() {
           </span>
           <div>
             <h1 className="text-2xl font-bold text-slate-900">
-              {isEdit ? "Update your profile" : "Tell us about your farm"}
+              {isEdit ? t.titleEdit : t.titleNew}
             </h1>
             <p className="text-sm text-slate-500">
-              {isEdit
-                ? "Change any of your farm details below and save."
-                : "We collect this once to personalize your advisories."}
+              {isEdit ? t.subEdit : t.subNew}
             </p>
           </div>
         </div>
 
         {error ? (
-          <div className="mb-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
+          <div role="alert" className="mb-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
             {error}
           </div>
         ) : null}
@@ -264,21 +362,21 @@ function OnboardingForm() {
             {/* Personal */}
             <section className="space-y-4">
               <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-emerald-700">
-                <UserIcon className="h-4 w-4" /> Personal details
+                <UserIcon className="h-4 w-4" aria-hidden /> {t.personal}
               </p>
               <label className={fieldWrap}>
-                <span>Full name {req}</span>
+                <span>{t.fullName} {req}</span>
                 <input
                   autoFocus
                   value={form.fullName}
                   onChange={(e) => set("fullName", e.target.value)}
                   className={inputClass}
-                  placeholder="Ramesh Kumar"
+                  placeholder={t.phName}
                 />
               </label>
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className={fieldWrap}>
-                  <span>Mobile number {req}</span>
+                  <span>{t.mobile} {req}</span>
                   <input
                     inputMode="numeric"
                     maxLength={10}
@@ -291,7 +389,7 @@ function OnboardingForm() {
                   />
                 </label>
                 <label className={fieldWrap}>
-                  <span>Email {req}</span>
+                  <span>{t.email} {req}</span>
                   <input
                     type="email"
                     value={form.email}
@@ -302,7 +400,7 @@ function OnboardingForm() {
                 </label>
               </div>
               <label className={fieldWrap}>
-                <span>Preferred language</span>
+                <span>{t.language}</span>
                 <select
                   value={form.language}
                   onChange={(e) => set("language", e.target.value)}
@@ -317,38 +415,38 @@ function OnboardingForm() {
             {/* Location */}
             <section className="space-y-4">
               <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-emerald-700">
-                <MapPin className="h-4 w-4" /> Location
+                <MapPin className="h-4 w-4" aria-hidden /> {t.location}
               </p>
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className={fieldWrap}>
-                  <span>Village / Town {req}</span>
+                  <span>{t.village} {req}</span>
                   <input
                     value={form.village}
                     onChange={(e) => set("village", e.target.value)}
                     className={inputClass}
-                    placeholder="Rampur"
+                    placeholder={t.phVillage}
                   />
                 </label>
                 <label className={fieldWrap}>
-                  <span>District {req}</span>
+                  <span>{t.district} {req}</span>
                   <input
                     value={form.district}
                     onChange={(e) => set("district", e.target.value)}
                     className={inputClass}
-                    placeholder="Jaipur"
+                    placeholder={t.phDistrict}
                   />
                 </label>
                 <label className={fieldWrap}>
-                  <span>State {req}</span>
+                  <span>{t.state} {req}</span>
                   <input
                     value={form.state}
                     onChange={(e) => set("state", e.target.value)}
                     className={inputClass}
-                    placeholder="Rajasthan"
+                    placeholder={t.phState}
                   />
                 </label>
                 <label className={fieldWrap}>
-                  <span>PIN code</span>
+                  <span>{t.pincode}</span>
                   <input
                     inputMode="numeric"
                     maxLength={6}
@@ -366,11 +464,11 @@ function OnboardingForm() {
             {/* Farm */}
             <section className="space-y-4">
               <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-emerald-700">
-                <Sprout className="h-4 w-4" /> Farm details
+                <Sprout className="h-4 w-4" aria-hidden /> {t.farm}
               </p>
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className={fieldWrap}>
-                  <span>Farm size (acres) {req}</span>
+                  <span>{t.farmSize} {req}</span>
                   <input
                     inputMode="decimal"
                     value={form.farmSizeAcres}
@@ -385,43 +483,43 @@ function OnboardingForm() {
                   />
                 </label>
                 <label className={fieldWrap}>
-                  <span>Primary crop {req}</span>
+                  <span>{t.primaryCrop} {req}</span>
                   <input
                     value={form.primaryCrop}
                     onChange={(e) => set("primaryCrop", e.target.value)}
                     className={inputClass}
-                    placeholder="Wheat"
+                    placeholder={t.phCrop}
                   />
                 </label>
                 <label className={fieldWrap}>
-                  <span>Soil type</span>
+                  <span>{t.soilType}</span>
                   <select
                     value={form.soilType}
                     onChange={(e) => set("soilType", e.target.value)}
                     className={inputClass}
                   >
-                    <option value="">Select soil type</option>
+                    <option value="">{t.selectSoil}</option>
                     {SOIL_TYPES.map((s) => (
                       <option key={s} value={s}>
-                        {s}
+                        {lang === "hi" ? (SOIL_LABELS_HI[s] ?? s) : s}
                       </option>
                     ))}
                   </select>
                 </label>
                 <label className={fieldWrap}>
                   <span className="flex items-center gap-1">
-                    <Droplets className="h-4 w-4 text-emerald-600" /> Irrigation
-                    source
+                    <Droplets className="h-4 w-4 text-emerald-600" aria-hidden />{" "}
+                    {t.irrigation}
                   </span>
                   <select
                     value={form.irrigationSource}
                     onChange={(e) => set("irrigationSource", e.target.value)}
                     className={inputClass}
                   >
-                    <option value="">Select source</option>
+                    <option value="">{t.selectSource}</option>
                     {IRRIGATION_SOURCES.map((s) => (
                       <option key={s} value={s}>
-                        {s}
+                        {lang === "hi" ? (IRRIGATION_LABELS_HI[s] ?? s) : s}
                       </option>
                     ))}
                   </select>
@@ -437,11 +535,7 @@ function OnboardingForm() {
                 cn("w-full justify-center", saving && "opacity-70"),
               )}
             >
-              {saving
-                ? "Saving..."
-                : isEdit
-                  ? "Save changes"
-                  : "Save and continue"}
+              {saving ? t.saving : isEdit ? t.saveChanges : t.saveContinue}
               {!saving ? <ArrowRight className="h-4 w-4" /> : null}
             </button>
           </form>
@@ -451,18 +545,21 @@ function OnboardingForm() {
   );
 }
 
+function OnboardingLoading() {
+  const { lang } = useLanguage();
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-app-gradient">
+      <div className="flex items-center gap-3 text-slate-500">
+        <Leaf className="h-5 w-5 animate-pulse text-emerald-600" />
+        <span className="text-sm font-medium">{strings[lang].loading}</span>
+      </div>
+    </main>
+  );
+}
+
 export default function OnboardingPage() {
   return (
-    <Suspense
-      fallback={
-        <main className="flex min-h-screen items-center justify-center bg-app-gradient">
-          <div className="flex items-center gap-3 text-slate-500">
-            <Leaf className="h-5 w-5 animate-pulse text-emerald-600" />
-            <span className="text-sm font-medium">Loading...</span>
-          </div>
-        </main>
-      }
-    >
+    <Suspense fallback={<OnboardingLoading />}>
       <OnboardingForm />
     </Suspense>
   );

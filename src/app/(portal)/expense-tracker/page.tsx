@@ -1,8 +1,5 @@
-import { ModuleScreen } from "@/components/layout/module-screen";
-import { getModuleSummary } from "@/lib/api";
+import { ExpenseTracker } from "@/components/expense/expense-tracker";
 
-export default async function ExpenseTrackerPage() {
-  const summary = await getModuleSummary("expense-tracker");
-
-  return <ModuleScreen summary={summary} variant="expense" />;
+export default function ExpenseTrackerPage() {
+  return <ExpenseTracker />;
 }

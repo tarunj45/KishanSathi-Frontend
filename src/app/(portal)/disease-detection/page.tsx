@@ -1,4 +1,4 @@
-import { DiseaseDetector } from "@/components/disease/disease-detector";
+import { DiseaseWorkspace } from "@/components/disease/disease-workspace";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { getModuleSummary } from "@/lib/api";
@@ -22,7 +22,7 @@ export default async function DiseaseDetectionPage() {
         </div>
       </Card>
 
-      <DiseaseDetector />
+      <DiseaseWorkspace />
     </section>
   );
 }

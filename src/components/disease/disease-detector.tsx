@@ -89,7 +89,12 @@ function Bullets({
   );
 }
 
-export function DiseaseDetector() {
+interface DiseaseDetectorProps {
+  /** Called after every successful diagnosis (e.g. to refresh scan history). */
+  onDetected?: (prediction: DiseasePrediction) => void;
+}
+
+export function DiseaseDetector({ onDetected }: DiseaseDetectorProps = {}) {
   const inputRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -136,6 +141,7 @@ export function DiseaseDetector() {
     try {
       const prediction = await apiDetectDisease(token, file);
       setResult(prediction);
+      onDetected?.(prediction);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Could not analyze the image.",

@@ -34,13 +34,117 @@ import {
   type WaterNeed,
 } from "@/lib/auth-client";
 import { getToken } from "@/lib/use-auth";
+import { useLanguage, type Lang } from "@/lib/use-language";
 import { cn } from "@/lib/utils";
 
-const WATER_LABEL: Record<WaterNeed, string> = {
-  low: "Low water",
-  medium: "Medium water",
-  high: "High water",
+const strings = {
+  en: {
+    signIn: "Please sign in to view your crop advisory.",
+    loadFailed: "Could not load your advisory.",
+    addFailed: "Could not add that crop.",
+    planFailed: "Could not load the plan.",
+    preparing: "Preparing your crop advisory…",
+    tryAgain: "Try again",
+    yourArea: "Your area",
+    refresh: "Refresh",
+    loadingLive: "Loading live advisory for",
+    yourCropFallback: "your crop",
+    currentCrop: "Your current crop",
+    days: "days",
+    daysShort: "d",
+    suitability: "suitability",
+    suitabilityCap: "Suitability",
+    whatNow: "What to do now",
+    soil: "Soil",
+    npk: "NPK",
+    spacing: "Spacing",
+    water: "Water",
+    duration: "Duration",
+    planRef: "Growing plan & reference",
+    whyWorks: "Why it works",
+    watchOut: "Watch out for",
+    growingSteps: "Growing steps",
+    notInCatalog1: "Your current crop",
+    notInCatalog2: "could not be found in our catalog. Check your profile settings.",
+    moreForArea: "More for your area",
+    cropsScroll: (n: number) => `${n} crops · scroll →`,
+    tapToSee: "Tap to see full advisory",
+    hide: "Hide",
+    viewAdvisory: "View advisory",
+    addCrop: "Add crop",
+    addAdvisory: "Add a crop advisory",
+    closePicker: "Close picker",
+    searchCrops: "Search crops…",
+    noCrops: "No crops found.",
+    closePlan: "Close plan",
+    stepByStep: "Step-by-step",
+    whyFits: "Why it fits",
+    noRecs: "No recommendations yet",
+    noRecsBody:
+      "Complete your farm profile so we can give crop advice tailored to your soil, season, and location.",
+    water_low: "Low water",
+    water_medium: "Medium water",
+    water_high: "High water",
+    prio_high: "Do now",
+    prio_medium: "Soon",
+    prio_low: "Routine",
+  },
+  hi: {
+    signIn: "फसल सलाह देखने के लिए कृपया साइन इन करें।",
+    loadFailed: "आपकी सलाह लोड नहीं हो सकी।",
+    addFailed: "यह फसल नहीं जोड़ी जा सकी।",
+    planFailed: "योजना लोड नहीं हो सकी।",
+    preparing: "आपकी फसल सलाह तैयार हो रही है…",
+    tryAgain: "फिर कोशिश करें",
+    yourArea: "आपका क्षेत्र",
+    refresh: "ताज़ा करें",
+    loadingLive: "इसके लिए ताज़ा सलाह लोड हो रही है:",
+    yourCropFallback: "आपकी फसल",
+    currentCrop: "आपकी मौजूदा फसल",
+    days: "दिन",
+    daysShort: " दिन",
+    suitability: "उपयुक्तता",
+    suitabilityCap: "उपयुक्तता",
+    whatNow: "अभी क्या करें",
+    soil: "मिट्टी",
+    npk: "NPK",
+    spacing: "दूरी",
+    water: "पानी",
+    duration: "अवधि",
+    planRef: "खेती की योजना और जानकारी",
+    whyWorks: "यह क्यों सही है",
+    watchOut: "इनका ध्यान रखें",
+    growingSteps: "खेती के चरण",
+    notInCatalog1: "आपकी मौजूदा फसल",
+    notInCatalog2: "हमारी सूची में नहीं मिली। अपनी प्रोफ़ाइल जाँचें।",
+    moreForArea: "आपके क्षेत्र के लिए और फसलें",
+    cropsScroll: (n: number) => `${n} फसलें · आगे खिसकाएँ →`,
+    tapToSee: "पूरी सलाह देखने के लिए दबाएँ",
+    hide: "छिपाएँ",
+    viewAdvisory: "सलाह देखें",
+    addCrop: "फसल जोड़ें",
+    addAdvisory: "फसल की सलाह जोड़ें",
+    closePicker: "सूची बंद करें",
+    searchCrops: "फसल खोजें…",
+    noCrops: "कोई फसल नहीं मिली।",
+    closePlan: "योजना बंद करें",
+    stepByStep: "चरण-दर-चरण",
+    whyFits: "यह क्यों उपयुक्त है",
+    noRecs: "अभी कोई सुझाव नहीं",
+    noRecsBody:
+      "अपनी खेत प्रोफ़ाइल पूरी करें ताकि हम आपकी मिट्टी, सीज़न और स्थान के अनुसार फसल सलाह दे सकें।",
+    water_low: "कम पानी",
+    water_medium: "मध्यम पानी",
+    water_high: "ज़्यादा पानी",
+    prio_high: "अभी करें",
+    prio_medium: "जल्द",
+    prio_low: "नियमित",
+  },
 };
+
+function waterLabel(need: WaterNeed, lang: Lang) {
+  return strings[lang][`water_${need}`];
+}
 
 const WATER_ICON_TONE: Record<WaterNeed, string> = {
   low: "text-emerald-600",
@@ -64,26 +168,25 @@ function scoreTextTone(score: number) {
 
 const PRIORITY_STYLE: Record<
   TaskPriority,
-  { dot: string; chip: string; label: string }
+  { dot: string; chip: string }
 > = {
   high: {
     dot: "bg-rose-500",
     chip: "border-rose-200 bg-rose-50 text-rose-700",
-    label: "Do now",
   },
   medium: {
     dot: "bg-amber-500",
     chip: "border-amber-200 bg-amber-50 text-amber-700",
-    label: "Soon",
   },
   low: {
     dot: "bg-slate-400",
     chip: "border-slate-200 bg-slate-50 text-slate-600",
-    label: "Routine",
   },
 };
 
 export function CropAdvisory() {
+  const { lang } = useLanguage();
+  const t = strings[lang];
   const [catalog, setCatalog] = useState<CropCatalog | null>(null);
   const [result, setResult] = useState<AdvisoryResult | null>(null);
   const [loading, setLoading] = useState(true);
@@ -105,7 +208,9 @@ export function CropAdvisory() {
 
   // Expanded detail for any card in the strip.
   const [detail, setDetail] = useState<CropDetail | null>(null);
-  const [detailLoading, setDetailLoading] = useState<string | null>(null);
+  // Only the setter is needed; the strip shows its own per-card spinner.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [_detailLoading, setDetailLoading] = useState<string | null>(null);
   const [detailError, setDetailError] = useState<string | null>(null);
   const [activeKey, setActiveKey] = useState<string | null>(null);
 
@@ -114,7 +219,7 @@ export function CropAdvisory() {
   const loadAll = async () => {
     const token = getToken();
     if (!token) {
-      setError("Please sign in to view your crop advisory.");
+      setError(t.signIn);
       setLoading(false);
       return;
     }
@@ -148,7 +253,7 @@ export function CropAdvisory() {
       }
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Could not load your advisory.",
+        err instanceof Error ? err.message : t.loadFailed,
       );
       setLoading(false);
     }
@@ -249,7 +354,7 @@ export function CropAdvisory() {
       });
     } catch (err) {
       setDetailError(
-        err instanceof Error ? err.message : "Could not add that crop.",
+        err instanceof Error ? err.message : t.addFailed,
       );
     } finally {
       setAddingKey(null);
@@ -272,7 +377,7 @@ export function CropAdvisory() {
       setDetail(data);
     } catch (err) {
       setDetailError(
-        err instanceof Error ? err.message : "Could not load the plan.",
+        err instanceof Error ? err.message : t.planFailed,
       );
     } finally {
       setDetailLoading(null);
@@ -284,7 +389,7 @@ export function CropAdvisory() {
     return (
       <Card className="flex items-center justify-center gap-3 p-12 text-slate-600">
         <Loader2 className="h-5 w-5 animate-spin text-emerald-600" />
-        <span className="text-sm">Preparing your crop advisory…</span>
+        <span className="text-sm">{t.preparing}</span>
       </Card>
     );
   }
@@ -297,8 +402,8 @@ export function CropAdvisory() {
         </div>
         <div className="mt-4">
           <Button variant="secondary" onClick={loadAll}>
-            <RefreshCw className="h-4 w-4" />
-            Try again
+            <RefreshCw className="h-4 w-4" aria-hidden />
+            {t.tryAgain}
           </Button>
         </div>
       </Card>
@@ -312,7 +417,7 @@ export function CropAdvisory() {
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="inline-flex items-center gap-1.5 font-medium text-emerald-800">
             <MapPin className="h-3.5 w-3.5" />
-            {result?.location ?? "Your area"}
+            {result?.location ?? t.yourArea}
           </span>
           {result?.season && (
             <span className="rounded-full bg-white px-2 py-0.5 text-slate-600 shadow-sm">
@@ -342,8 +447,8 @@ export function CropAdvisory() {
           onClick={loadAll}
           className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 transition hover:text-emerald-700"
         >
-          <RefreshCw className="h-3 w-3" />
-          Refresh
+          <RefreshCw className="h-3 w-3" aria-hidden />
+          {t.refresh}
         </button>
       </div>
 
@@ -352,15 +457,15 @@ export function CropAdvisory() {
         <Card className="flex items-center gap-3 p-6 text-slate-500">
           <Loader2 className="h-4 w-4 animate-spin text-emerald-600" />
           <span className="text-sm">
-            Loading live advisory for{" "}
-            <strong>{primaryCropName ?? "your crop"}</strong>…
+            {t.loadingLive}{" "}
+            <strong>{primaryCropName ?? t.yourCropFallback}</strong>…
           </span>
         </Card>
       ) : primaryCrop ? (
         <Card className="overflow-hidden">
           <div className="border-b border-emerald-100 bg-gradient-to-r from-emerald-50 to-white px-5 py-3">
             <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
-              Your current crop
+              {t.currentCrop}
             </p>
           </div>
           <div className="p-5">
@@ -372,8 +477,8 @@ export function CropAdvisory() {
                 <p className="mt-0.5 text-sm text-slate-500">
                   {catalog?.categories[primaryCrop.category] ??
                     primaryCrop.category}{" "}
-                  · {primaryCrop.durationDays} days ·{" "}
-                  {WATER_LABEL[primaryCrop.waterNeed]}
+                  · {primaryCrop.durationDays} {t.days} ·{" "}
+                  {waterLabel(primaryCrop.waterNeed, lang)}
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -385,7 +490,7 @@ export function CropAdvisory() {
                 >
                   {primaryCrop.score}%
                 </span>
-                <span className="text-xs text-slate-500">suitability</span>
+                <span className="text-xs text-slate-500">{t.suitability}</span>
               </div>
             </div>
 
@@ -405,7 +510,7 @@ export function CropAdvisory() {
               <div className="mt-5 rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm font-bold text-slate-900">
-                    What to do now
+                    {t.whatNow}
                   </p>
                   <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
                     {live.condition && (
@@ -421,7 +526,7 @@ export function CropAdvisory() {
                     )}
                     {live.soilMoisturePct != null && (
                       <span className="rounded-full bg-white px-2 py-0.5 shadow-sm">
-                        Soil {live.soilMoisturePct}%
+                        {t.soil} {live.soilMoisturePct}%
                       </span>
                     )}
                   </div>
@@ -456,7 +561,7 @@ export function CropAdvisory() {
                                 style.chip,
                               )}
                             >
-                              {style.label}
+                              {t[`prio_${task.priority}`]}
                             </span>
                             <span className="text-[10px] uppercase tracking-wide text-slate-400">
                               {task.category}
@@ -475,27 +580,27 @@ export function CropAdvisory() {
 
             {/* Quick stats */}
             <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <MiniStat label="NPK" value={primaryCrop.npk} />
-              <MiniStat label="Spacing" value={primaryCrop.spacing} />
+              <MiniStat label={t.npk} value={primaryCrop.npk} />
+              <MiniStat label={t.spacing} value={primaryCrop.spacing} />
               <MiniStat
-                label="Water"
-                value={WATER_LABEL[primaryCrop.waterNeed]}
+                label={t.water}
+                value={waterLabel(primaryCrop.waterNeed, lang)}
               />
               <MiniStat
-                label="Duration"
-                value={`${primaryCrop.durationDays} days`}
+                label={t.duration}
+                value={`${primaryCrop.durationDays} ${t.days}`}
               />
             </div>
 
             {/* Reasons + Cautions */}
             <p className="mt-6 text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Growing plan &amp; reference
+              {t.planRef}
             </p>
             <div className="mt-3 grid gap-4 lg:grid-cols-2">
               {primaryCrop.reasons.length > 0 && (
                 <div className="space-y-2">
                   <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    Why it works
+                    {t.whyWorks}
                   </p>
                   {primaryCrop.reasons.map((r, i) => (
                     <p
@@ -511,7 +616,7 @@ export function CropAdvisory() {
               {primaryCrop.cautions.length > 0 && (
                 <div className="space-y-2">
                   <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    Watch out for
+                    {t.watchOut}
                   </p>
                   {primaryCrop.cautions.map((c, i) => (
                     <p
@@ -530,7 +635,7 @@ export function CropAdvisory() {
             {primaryCrop.steps.length > 0 && (
               <div className="mt-5">
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Growing steps
+                  {t.growingSteps}
                 </p>
                 <div className="mt-2 grid gap-2 sm:grid-cols-2">
                   {primaryCrop.steps.map((step, i) => (
@@ -559,8 +664,8 @@ export function CropAdvisory() {
         <Card className="p-5">
           <p className="text-sm text-slate-600">
             <Sprout className="mr-1.5 inline h-4 w-4 text-emerald-600" />
-            Your current crop <strong>{primaryCropName}</strong> could not be
-            found in our catalog. Check your profile settings.
+            {t.notInCatalog1} <strong>{primaryCropName}</strong>{" "}
+            {t.notInCatalog2}
           </p>
         </Card>
       ) : null}
@@ -569,10 +674,10 @@ export function CropAdvisory() {
       <div>
         <div className="mb-2 flex items-center justify-between">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            More for your area
+            {t.moreForArea}
           </p>
           <span className="text-[11px] text-slate-400">
-            {cards.length} crops · scroll →
+            {t.cropsScroll(cards.length)}
           </span>
         </div>
 
@@ -629,18 +734,18 @@ export function CropAdvisory() {
                     )}
                   >
                     <Droplets className="h-3 w-3" />
-                    {WATER_LABEL[rec.waterNeed]}
+                    {waterLabel(rec.waterNeed, lang)}
                   </span>
                   <span>·</span>
-                  <span>{rec.durationDays}d</span>
+                  <span>{rec.durationDays}{t.daysShort}</span>
                 </div>
 
                 <p className="mt-2 line-clamp-2 text-xs text-slate-600">
-                  {rec.reasons[0] ?? "Tap to see full advisory"}
+                  {rec.reasons[0] ?? t.tapToSee}
                 </p>
 
                 <span className="mt-auto pt-2 inline-flex items-center gap-0.5 text-[11px] font-medium text-emerald-700">
-                  {isActive ? "Hide" : "View advisory"}
+                  {isActive ? t.hide : t.viewAdvisory}
                   <ChevronRight className="h-3 w-3" />
                 </span>
               </button>
@@ -657,7 +762,7 @@ export function CropAdvisory() {
               <Plus className="h-5 w-5" />
             </span>
             <span className="text-xs font-semibold text-emerald-700">
-              Add crop
+              {t.addCrop}
             </span>
           </button>
         </div>
@@ -668,12 +773,12 @@ export function CropAdvisory() {
         <Card className="p-4">
           <div className="flex items-center justify-between">
             <p className="text-sm font-semibold text-slate-800">
-              Add a crop advisory
+              {t.addAdvisory}
             </p>
             <button
               type="button"
               onClick={() => setPickerOpen(false)}
-              aria-label="Close picker"
+              aria-label={t.closePicker}
               className="rounded-full p-1 text-slate-400 hover:bg-slate-100"
             >
               <X className="h-4 w-4" />
@@ -684,14 +789,15 @@ export function CropAdvisory() {
             <input
               autoFocus
               className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-4 text-sm placeholder:text-slate-400 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-100"
-              placeholder="Search crops…"
+              placeholder={t.searchCrops}
+              aria-label={t.searchCrops}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
           <div className="mt-2 flex max-h-48 flex-wrap gap-1.5 overflow-y-auto">
             {pickable.length === 0 ? (
-              <p className="text-xs text-slate-500">No crops found.</p>
+              <p className="text-xs text-slate-500">{t.noCrops}</p>
             ) : (
               pickable.map((c) => (
                 <button
@@ -724,7 +830,7 @@ export function CropAdvisory() {
               </h3>
               <p className="text-xs text-slate-500">
                 {catalog?.categories[detail.category] ?? detail.category} ·
-                Suitability {detail.score}% · {result?.location}
+                {t.suitabilityCap} {detail.score}% · {result?.location}
               </p>
             </div>
             <button
@@ -733,7 +839,7 @@ export function CropAdvisory() {
                 setActiveKey(null);
                 setDetail(null);
               }}
-              aria-label="Close plan"
+              aria-label={t.closePlan}
               className="rounded-full p-1 text-slate-400 hover:bg-slate-100"
             >
               <X className="h-4 w-4" />
@@ -741,16 +847,16 @@ export function CropAdvisory() {
           </div>
 
           <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <MiniStat label="Duration" value={`${detail.durationDays} days`} />
-            <MiniStat label="Water" value={WATER_LABEL[detail.waterNeed]} />
-            <MiniStat label="NPK" value={detail.npk} />
-            <MiniStat label="Spacing" value={detail.spacing} />
+            <MiniStat label={t.duration} value={`${detail.durationDays} ${t.days}`} />
+            <MiniStat label={t.water} value={waterLabel(detail.waterNeed, lang)} />
+            <MiniStat label={t.npk} value={detail.npk} />
+            <MiniStat label={t.spacing} value={detail.spacing} />
           </div>
 
           <div className="mt-4 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Step-by-step
+                {t.stepByStep}
               </p>
               <ol className="mt-2 space-y-1.5">
                 {detail.steps.map((step, i) => (
@@ -771,7 +877,7 @@ export function CropAdvisory() {
               {detail.reasons.length > 0 && (
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    Why it fits
+                    {t.whyFits}
                   </p>
                   <ul className="mt-1.5 space-y-1">
                     {detail.reasons.map((r, i) => (
@@ -789,7 +895,7 @@ export function CropAdvisory() {
               {detail.cautions.length > 0 && (
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    Watch out for
+                    {t.watchOut}
                   </p>
                   <ul className="mt-1.5 space-y-1">
                     {detail.cautions.map((c, i) => (
@@ -818,11 +924,10 @@ export function CropAdvisory() {
         <Card className="flex flex-col items-center gap-2 p-10 text-center">
           <Sprout className="h-9 w-9 text-emerald-500" />
           <p className="text-base font-semibold text-slate-800">
-            No recommendations yet
+            {t.noRecs}
           </p>
           <p className="max-w-sm text-sm text-slate-500">
-            Complete your farm profile so we can give crop advice tailored to
-            your soil, season, and location.
+            {t.noRecsBody}
           </p>
         </Card>
       )}
@@ -837,6 +942,28 @@ function MiniStat({ label, value }: { label: string; value: string }) {
         {label}
       </p>
       <p className="mt-0.5 text-sm font-semibold text-slate-800">{value}</p>
+    </div>
+  );
+}
+
+const headerStrings = {
+  en: { title: "Crop Advisory", subtitle: "Tailored to your farm and area" },
+  hi: { title: "फसल सलाह", subtitle: "आपके खेत और क्षेत्र के अनुसार" },
+};
+
+/** Compact bilingual page header used by the crop-recommendation route. */
+export function CropAdvisoryHeader() {
+  const { lang } = useLanguage();
+  const h = headerStrings[lang];
+  return (
+    <div className="flex items-center gap-3">
+      <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-sm">
+        <Sprout className="h-5 w-5" aria-hidden />
+      </span>
+      <div>
+        <h1 className="text-xl font-semibold text-slate-900">{h.title}</h1>
+        <p className="text-sm text-slate-500">{h.subtitle}</p>
+      </div>
     </div>
   );
 }

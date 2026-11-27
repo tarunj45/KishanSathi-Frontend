@@ -9,8 +9,15 @@ import {
   IndianRupee,
   LayoutDashboard,
   Mic,
+  FileText,
+  FlaskRound,
+  HandCoins,
+  Landmark,
+  Map as MapIcon,
+  MessagesSquare,
   ReceiptText,
   Settings,
+  Store,
   ShieldAlert,
   Sprout,
   UserRoundCog,
@@ -86,6 +93,48 @@ export const primaryNavigation: NavigationItem[] = [
     icon: ShieldAlert,
   },
   {
+    label: "Govt. Schemes",
+    href: "/government-schemes",
+    description: "Subsidies, eligibility, and how to apply",
+    icon: Landmark,
+  },
+  {
+    label: "Soil Health",
+    href: "/soil-health",
+    description: "Soil test analysis and fertilizer dose",
+    icon: FlaskRound,
+  },
+  {
+    label: "Farm Map",
+    href: "/farm-map",
+    description: "Field boundaries, mandis, and pest heatmap",
+    icon: MapIcon,
+  },
+  {
+    label: "Marketplace",
+    href: "/marketplace",
+    description: "Sell produce and rent equipment",
+    icon: Store,
+  },
+  {
+    label: "Community",
+    href: "/community",
+    description: "Ask questions and share farming tips",
+    icon: MessagesSquare,
+  },
+  {
+    label: "Loan & EMI",
+    href: "/loan-calculator",
+    description: "KCC loans and harvest-linked repayment",
+    icon: HandCoins,
+  },
+  {
+    label: "Reports",
+    href: "/reports",
+    description: "Download season reports as PDF",
+    icon: FileText,
+  },
+  {
     label: "Notifications",
     href: "/notifications",
     description: "Actionable reminders and updates",
@@ -111,48 +160,61 @@ export const primaryNavigation: NavigationItem[] = [
   },
 ];
 
+const byHref = (href: string): NavigationItem => {
+  const item = primaryNavigation.find((entry) => entry.href === href);
+  if (!item) throw new Error(`Unknown navigation route: ${href}`);
+  return item;
+};
+
 export const navigationGroups: NavigationGroup[] = [
   {
     title: "Overview",
-    items: [primaryNavigation[0]],
+    items: [byHref("/dashboard")],
   },
   {
     title: "Advisory",
     items: [
-      primaryNavigation[1], // Crop Advisory
-      primaryNavigation[2], // Weather Intelligence
-      primaryNavigation[3], // Irrigation Planning
-      primaryNavigation[4], // Crop Disease
-      primaryNavigation[9], // Crop Calendar
-      primaryNavigation[10], // Pest Alerts
+      byHref("/crop-recommendation"),
+      byHref("/weather-intelligence"),
+      byHref("/irrigation-planning"),
+      byHref("/disease-detection"),
+      byHref("/soil-health"),
+      byHref("/crop-calendar"),
+      byHref("/pest-alerts"),
+      byHref("/farm-map"),
     ],
   },
   {
     title: "Finance & Market",
     items: [
-      primaryNavigation[5], // Market Prices
-      primaryNavigation[7], // Expense Tracker
-      primaryNavigation[8], // Profit Calculator
+      byHref("/market-prices"),
+      byHref("/marketplace"),
+      byHref("/expense-tracker"),
+      byHref("/profit-calculator"),
+      byHref("/loan-calculator"),
+      byHref("/government-schemes"),
+      byHref("/reports"),
     ],
   },
   {
     title: "Assistant & Account",
     items: [
-      primaryNavigation[6], // Voice Assistant
-      primaryNavigation[11], // Notifications
-      primaryNavigation[12], // Profile
-      primaryNavigation[13], // Settings
+      byHref("/voice-assistant"),
+      byHref("/community"),
+      byHref("/notifications"),
+      byHref("/profile"),
+      byHref("/settings"),
     ],
   },
 ];
 
 // Quick-access modules for the mobile bottom navigation bar.
 export const mobileNavigation: NavigationItem[] = [
-  primaryNavigation[0], // Dashboard
-  primaryNavigation[2], // Weather
-  primaryNavigation[5], // Market Prices
-  primaryNavigation[6], // Voice Assistant
-  primaryNavigation[11], // Notifications
+  byHref("/dashboard"),
+  byHref("/weather-intelligence"),
+  byHref("/market-prices"),
+  byHref("/voice-assistant"),
+  byHref("/notifications"),
 ];
 
 export const utilityNavigation: NavigationItem[] = [
@@ -212,6 +274,13 @@ export const navItemLabelsHi: Record<string, string> = {
   "/profile": "प्रोफ़ाइल",
   "/settings": "सेटिंग्स",
   "/help": "मदद और जानकारी",
+  "/government-schemes": "सरकारी योजनाएँ",
+  "/soil-health": "मिट्टी स्वास्थ्य",
+  "/farm-map": "खेत का नक्शा",
+  "/marketplace": "किसान बाज़ार",
+  "/community": "किसान समुदाय",
+  "/loan-calculator": "लोन और EMI",
+  "/reports": "रिपोर्ट",
 };
 
 /** Returns the localized navigation label for a route. */

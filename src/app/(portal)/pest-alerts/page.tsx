@@ -1,8 +1,5 @@
-import { ModuleScreen } from "@/components/layout/module-screen";
-import { getModuleSummary } from "@/lib/api";
+import { PestAlerts } from "@/components/pest/pest-alerts";
 
-export default async function PestAlertsPage() {
-  const summary = await getModuleSummary("pest-alerts");
-
-  return <ModuleScreen summary={summary} variant="pests" />;
+export default function PestAlertsPage() {
+  return <PestAlerts />;
 }

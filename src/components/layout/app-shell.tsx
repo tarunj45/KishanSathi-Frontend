@@ -8,6 +8,8 @@ import { BottomNav } from "@/components/layout/bottom-nav";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
 import { WelcomeOverlay } from "@/components/layout/welcome-overlay";
+import { NotificationToaster } from "@/components/notifications/notification-toaster";
+import { TextSizeApplier } from "@/lib/text-size";
 import { useAuth } from "@/lib/use-auth";
 
 interface AppShellProps {
@@ -60,6 +62,10 @@ export function AppShell({ children }: AppShellProps) {
     <div className="min-h-screen bg-app-gradient lg:grid lg:grid-cols-[288px_1fr] xl:grid-cols-[320px_1fr]">
       {/* One-time welcome greeting right after login */}
       <WelcomeOverlay />
+
+      {/* Top-right toast stack, shared across every portal page */}
+      <NotificationToaster />
+      <TextSizeApplier />
 
       {/* Desktop sidebar */}
       <div className="hidden lg:sticky lg:top-0 lg:block lg:h-screen">

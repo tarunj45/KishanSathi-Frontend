@@ -320,7 +320,7 @@ export function AuthModal({
     >
       <button
         type="button"
-        aria-label="Close"
+        aria-label={lang === "hi" ? "बंद करें" : "Close"}
         onClick={onClose}
         className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm"
       />
@@ -329,7 +329,7 @@ export function AuthModal({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={lang === "hi" ? "बंद करें" : "Close"}
           className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
         >
           <X className="h-5 w-5" />
@@ -501,7 +501,7 @@ export function AuthModal({
                     setCaptcha(makeCaptcha());
                     setCaptchaInput("");
                   }}
-                  aria-label="Refresh code"
+                  aria-label={lang === "hi" ? "नया कोड लाएँ" : "Refresh code"}
                   className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50"
                 >
                   <RefreshCw className="h-4 w-4" />
@@ -511,7 +511,7 @@ export function AuthModal({
                 value={captchaInput}
                 onChange={(e) => setCaptchaInput(e.target.value)}
                 className={cn(inputClass, "uppercase tracking-widest")}
-                placeholder="Enter code"
+                placeholder={lang === "hi" ? "कोड डालें" : "Enter code"}
               />
             </div>
 
@@ -643,7 +643,7 @@ export function AuthModal({
                 </p>
               ) : confirm && password && confirm === password ? (
                 <p className="text-xs font-medium text-emerald-600">
-                  Passwords match.
+                  {lang === "hi" ? "पासवर्ड मेल खाते हैं।" : "Passwords match."}
                 </p>
               ) : null}
             </label>

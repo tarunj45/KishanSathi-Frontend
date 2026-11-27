@@ -25,6 +25,7 @@ import {
   recTone,
   trendMeta,
 } from "./market-shared";
+import { PriceForecastPanel } from "./price-forecast";
 
 interface CropDetailProps {
   crop: MarketCrop;
@@ -37,7 +38,8 @@ interface CropDetailProps {
 /**
  * Full rate card for one crop: today's modal / min / max, 30-day + last-year
  * stats, a 30-day price chart (min–max band + modal line vs last year), a clear
- * sell/hold/wait recommendation, and a real mandi-wise breakdown table.
+ * sell/hold/wait recommendation, a collapsible price forecast / sell-or-hold
+ * advisor / mandi comparison, and a real mandi-wise breakdown table.
  */
 export function CropDetail({
   crop,
@@ -263,6 +265,9 @@ export function CropDetail({
             {t.bestWindow}: {crop.bestSellWindow}
           </p>
         </div>
+
+        {/* Statistical forecast, sell-or-hold advisor and mandi comparison */}
+        <PriceForecastPanel crop={crop.crop} lang={lang} />
 
         {/* Mandi-wise breakdown */}
         <div className="mt-5">
